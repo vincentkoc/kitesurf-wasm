@@ -15,7 +15,15 @@ const text = value => {
 const methods = {
   ready: () => true,
   evaluate: source => core.ks_eval_sync(text(source)),
-  scan: html => JSON.parse(core.ks_scan_document(text(html))),
+  scan: html => {
+    // Upstream scans through DocScanner. Push one whole UTF-8 buffer (bounded to 2 MiB above),
+    // because each push decodes its chunk on its own.
+    const scanner = new core.DocScanner();
+    try { scanner.push(Buffer.from(text(html), 'utf8')); }
+    catch (error) { scanner.free(); throw error; }
+    // finish consumes the scanner.
+    return JSON.parse(scanner.finish());
+  },
   render: (html, url, width, height) => {
     if (![width, height].every(n => Number.isInteger(n) && n > 0 && n <= 4096)) {
       throw new RangeError('Image dimensions must be integers in 1..4096');
