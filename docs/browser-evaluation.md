@@ -84,11 +84,13 @@ must not be presented as a runtime fix.
 
 ## Compiled-module repair
 
-The package now applies `patches/compiled-browser-wasm.patch` to the pinned source. Both
+This section describes the package patch used at upstream 4a2903813a22; upstream now shares
+compiled modules itself. At that pin the package applied
+`patches/compiled-browser-wasm.patch` to the source. Both
 PageScript and renderer loads receive an imported `WebAssembly.Module` instead of copied raw
 bytes. The pinned workerd supports this input and shares compiled code. Each anonymous worker
 still creates a separate instance and memory; navigation and concurrent-tab isolation are
-tested. The build records the patch digest and refuses unrelated tracked source changes.
+tested. That build recorded the patch digest. Current builds use unmodified upstream source.
 
 A ten-navigation diagnostic with the corrected evaluator observed approximately 265 ms median
 navigation and 540 MiB PSS after the batches, versus the preceding raw-byte build's 282 ms and

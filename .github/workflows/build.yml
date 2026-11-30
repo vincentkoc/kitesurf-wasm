@@ -50,7 +50,7 @@ jobs:
           node scripts/browser-eval/native-preflight.mjs --output artifacts/browser-eval/native-preflight.json
       - run: corepack enable
       - run: npm run build
-      - name: Patched upstream RPC teardown regressions (Node adapter)
+      - name: Upstream RPC teardown regressions (Node adapter)
         run: node scripts/test-upstream-rpc.mjs
       - run: npm test
       - run: npm run smoke:browser 2>&1 | tee browser-smoke.log
@@ -85,7 +85,7 @@ jobs:
           import {execFileSync} from 'node:child_process';
           const provenance = JSON.parse(readFileSync('packages/browser/provenance-fixture.json'));
           const definitions = [
-            {id:'kitesurf', binary:'packages/browser/bin/kitesurf-fixture', runtimeIdentity:`workerd ${provenance.workerd}; upstream ${provenance.commit.slice(0,12)}; patch ${provenance.patchSha256.slice(0,12)}; fixture=true`},
+            {id:'kitesurf', binary:'packages/browser/bin/kitesurf-fixture', runtimeIdentity:`workerd ${provenance.workerd}; upstream ${provenance.commit.slice(0,12)}; fixture=true`},
             {id:'chromium', binary:'build/comparison/chrome-linux64/chrome', version:'156.0.8078.47'},
             {id:'lightpanda', binary:'build/comparison/lightpanda', version:'1.0.2'},
           ];
