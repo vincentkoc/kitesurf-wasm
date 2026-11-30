@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -17,7 +17,7 @@ test('compiler, dependency and provenance pins agree', () => {
 });
 
 test('runtime resolver rejects stale installed compilers', () => {
-  const root = mkdtempSync(join(tmpdir(), 'kitesurf-runtime-test-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'kitesurf-runtime-test-')));
   try {
     const runtime = join(root, 'node_modules', 'workerd');
     mkdirSync(runtime, { recursive: true });

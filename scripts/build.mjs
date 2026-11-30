@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync, chmodSync, openSync, closeSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
-import { applyUpstreamPatch, restoreManagedUpstreamPatch } from './upstream-patch.mjs';
+import { prepareUpstreamSource } from './upstream-source.mjs';
 import { browserV8Flags, resolveBrowserRuntime } from './browser-runtime.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -17,16 +17,7 @@ for (let i = 0; i < args.length; i++) {
 const upstream = resolve(take('--upstream') ?? join(root, '.cache/upstream'));
 const workerd = resolveBrowserRuntime(root, lock.workerd);
 const run = (cmd, argv, cwd = upstream) => execFileSync(cmd, argv, { cwd, stdio: 'inherit' });
-const git = argv => execFileSync('git', ['-C', upstream, ...argv], { encoding: 'utf8' }).trim();
-if (!take('--upstream')) {
-  mkdirSync(join(root, '.cache'), { recursive: true });
-  try { git(['rev-parse', '--git-dir']); }
-  catch { run('git', ['clone', '--filter=blob:none', '--no-checkout', lock.repository, upstream], root); }
-  restoreManagedUpstreamPatch(upstream);
-  run('git', ['checkout', '--detach', lock.commit]);
-}
-const patchFile = join(root, 'patches/compiled-browser-wasm.patch');
-applyUpstreamPatch(upstream, lock.commit, patchFile, { managed: !take('--upstream') });
+prepareUpstreamSource(upstream, lock, { managed: !take('--upstream') });
 if (!args.includes('--skip-upstream-build')) {
   run('corepack', ['pnpm', 'install', '--frozen-lockfile']);
   run('corepack', ['pnpm', 'run', 'build']);
@@ -86,11 +77,14 @@ chmodSync(binary, 0o755);
 const core = join(root, 'packages/core');
 mkdirSync(join(core, 'vendor'), { recursive: true });
 for (const name of ['kitesurf_core.js', 'kitesurf_core_bg.wasm']) cpSync(join(upstream, 'packages/core/pkg', name), join(core, 'vendor', name));
+const fontDir = join(publicDir, 'fonts');
+const fontLicenses = readdirSync(fontDir).filter(name => name === 'OFL.txt' || name.endsWith('-OFL.txt'));
 for (const target of [core, browser]) {
-  for (const name of ['LICENSE', 'NOTICE', 'licenses']) cpSync(join(root, name), join(target, name), { recursive: true });
+  for (const name of ['LICENSE', 'NOTICE', 'licenses']) cpSync(join(upstream, name), join(target, name), { recursive: true });
+  for (const name of fontLicenses) cpSync(join(fontDir, name), join(target, 'licenses', name));
 }
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
-const provenance = { ...lock, v8Flags: browserV8Flags, patchSha256: hash(patchFile), node: process.version, platform: process.platform, architecture: process.arch, fixture, binary: { file: relative(browser, binary), sha256: hash(binary) }, coreWasmSha256: hash(join(core, 'vendor/kitesurf_core_bg.wasm')) };
+const provenance = { ...lock, v8Flags: browserV8Flags, node: process.version, platform: process.platform, architecture: process.arch, fixture, binary: { file: relative(browser, binary), sha256: hash(binary) }, coreWasmSha256: hash(join(core, 'vendor/kitesurf_core_bg.wasm')) };
 writeFileSync(join(browser, fixture ? 'provenance-fixture.json' : 'provenance.json'), JSON.stringify(provenance, null, 2) + '\n');
 writeFileSync(join(core, 'provenance.json'), JSON.stringify({ ...lock, coreWasmSha256: provenance.coreWasmSha256 }, null, 2) + '\n');
 console.log(JSON.stringify(provenance, null, 2));

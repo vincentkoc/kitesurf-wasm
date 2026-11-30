@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cloudflare/kitesurf.git",
-  "commit": "0e8ee9984d32f4ad48df39448bc1d97238a57bb1",
+  "commit": "9dfcfdba81fa1bb1f87c2884365244675075a5fd",
   "workerd": "1.20260929.1",
   "compatibilityDate": "2026-09-11",
   "pnpm": "9.15.4",
