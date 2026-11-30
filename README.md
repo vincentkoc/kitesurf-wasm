@@ -24,7 +24,7 @@ npm run smoke:browser
 npm run pack:artifacts
 ```
 
-`npm run build` obtains the exact upstream commit in `.cache/upstream`, applies the reviewed [compiled-WASM sharing patch](patches/README.md), runs its frozen pnpm install and Bazel build, bundles with Wrangler **dry-run only**, and invokes pinned workerd's compiler. Nothing is deployed to Cloudflare. A previously built checkout at the pinned commit, either clean or carrying exactly that patch, can be used explicitly:
+`npm run build` obtains the exact upstream commit in `.cache/upstream`, applies the reviewed [package patch](patches/README.md), runs its frozen pnpm install and Bazel build, bundles with Wrangler **dry-run only**, and invokes pinned workerd's compiler. Nothing is deployed to Cloudflare. A previously built checkout at the pinned commit, either clean or carrying exactly that patch, can be used explicitly:
 
 ```sh
 npm run build -- --upstream /path/to/kitesurf --skip-upstream-build

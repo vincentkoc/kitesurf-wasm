@@ -60,9 +60,9 @@ const opts = JSON.parse(readFileSync(join(dist, 'engine-mf.json')));
 // Do not embed local dev-vars or unrelated environment bindings into artifacts.
 const values = {
   KITESURF_ENV: 'production', KITESURF_VERSION: lock.commit.slice(0, 12),
-  KITESURF_RESOURCE_DRAIN_QUIET_TURNS: '', KITESURF_SIMULATE_PROD_EVAL: '',
+  KITESURF_RESOURCE_DRAIN_QUIET_TURNS: '', KITESURF_NATIVE_EVAL: '',
   KITESURF_DISABLE_PARTIAL_RASTER: '', KITESURF_PAGE_CPU_MS_CAP: '',
-  KITESURF_PAGE_WALL_MS_CAP: '', KITESURF_LAG_WATCHDOG: '',
+  KITESURF_PAGE_WALL_MS_CAP: '', KITESURF_LAG_WATCHDOG: '', KITESURF_FONT_PROFILE: '',
   KITESURF_INSPECTOR_BASE_URL: '', KITESURF_INSPECTOR_FALLBACK_URL: '',
   KITESURF_ALLOW_PRIVATE_NETWORK: fixture ? '1' : '', WEB_BOT_AUTH_SIGNATURE_AGENT: '',
 };
