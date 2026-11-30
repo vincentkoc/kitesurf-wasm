@@ -21,7 +21,9 @@ try {
   })};\n`);
   execFileSync(join(upstream, 'packages/engine/node_modules/.bin/vitest'),
     ['run', '--config', config], { cwd: upstream, stdio: 'inherit' });
-  execFileSync(process.execPath, [join(import.meta.dirname, '../test/upstream-rpc-disposal.mjs'), upstream],
+  // Node 22.16 needs explicit type stripping to import the upstream TypeScript adapter.
+  execFileSync(process.execPath,
+    ['--experimental-strip-types', join(import.meta.dirname, '../test/upstream-rpc-disposal.mjs'), upstream],
     { cwd: upstream, stdio: 'inherit' });
 } finally {
   rmSync(temp, { recursive: true, force: true });
